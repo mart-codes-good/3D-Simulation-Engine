@@ -21,7 +21,7 @@ void camInit(Camera *cam, float x, float y, float z, float speed, float sens, bo
 }
 
 void camProcessInput(Camera *cam, GLFWwindow *window){
-
+     float move = cam->speed * dt, look = cam->sensitivity * dt;
     // camera rotation
     if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)
         cam->angleX -= cam->sensitivity;

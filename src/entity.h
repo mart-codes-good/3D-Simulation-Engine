@@ -47,7 +47,7 @@ Entity;
 */
 extern Entity entities[MAX_ENTITIES];
 
-Entity createEntity(vec3 pos, vec3 rot, Box collider, int health, int active, char *name);
+Entity *createEntity(vec3 pos, vec3 rot, Box collider, int health, int active, char *name);
 void updateEntities();
 
 #endif

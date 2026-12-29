@@ -2,20 +2,16 @@
 
 Entity entities[MAX_ENTITIES];
 
-Entity createEntity(vec3 pos, vec3 rot, Box collider, int health, int active, char *name){
-    for(int i = 0; i < MAX_ENTITIES; i ++){ // if not active make new entity/overwrite for new entity, 
-        // no need to set all to null manually after an entity is set to 0
-        if(entities[i].active == 0){
-            entities[i].pos = pos;
-            entities[i].rot = rot;
-            entities[i].collider = collider;
-            entities[i].health = health;
-            entities[i].active = active;
-            entities[i].name = name;
-        }
-        return entities[i];
-    }
+#include <stddef.h>
 
+Entity *createEntity(vec3 pos, vec3 rot, Box collider, int health, int active, char *name){
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        if(entities[i].active == 0){
+            entities[i] = (Entity){pos, rot, collider, health, active, name};
+            return &entities[i];
+        }
+    }
+    return NULL; // pool full
 }
 /*
     the function loops through the pool just to find the first 
