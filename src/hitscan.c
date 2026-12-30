@@ -10,7 +10,7 @@ void rayInit(Ray *ray, float x, float y, float z){
 }
 
 // Check if ray hits a target
-bool hitscanIsHit(Ray ray, Camera cam, Box box){
+bool hitscanIsHit(Ray ray, Camera cam, Box box, float *dist){
     
     // Find where the ray crosses the box on the X axis
     // tx1 = entry, tx2 = exit (swap if direction is negative)
@@ -37,6 +37,6 @@ bool hitscanIsHit(Ray ray, Camera cam, Box box){
     if (tz2 < tExit) tExit = tz2;
 
     // Ray hits if entry happens before exit and IF in front of camera
+    *dist = tEnter;
     return (tExit >= tEnter && tExit > 0.0f);
-
 }

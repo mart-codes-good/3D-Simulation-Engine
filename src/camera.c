@@ -20,17 +20,19 @@ void camInit(Camera *cam, float x, float y, float z, float speed, float sens, bo
 
 }
 
-void camProcessInput(Camera *cam, GLFWwindow *window){
-     float move = cam->speed * dt, look = cam->sensitivity * dt;
+void camProcessInput(Camera *cam, GLFWwindow *window, float dt){
+
+    // speed and sensitivity are per second, so scale by frame time
+    float move = cam->speed * dt, look = cam->sensitivity * dt;
     // camera rotation
     if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)
-        cam->angleX -= cam->sensitivity;
+        cam->angleX -= look;
     if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS)
-        cam->angleX += cam->sensitivity;
+        cam->angleX += look;
     if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS && cam->angleY < 89.0f) // to avoid flipping, necks don't move like this anyways
-        cam->angleY += cam->sensitivity;
-    if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS && cam->angleY > -8.0f)
-        cam->angleY -= cam->sensitivity;
+        cam->angleY += look;
+    if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS && cam->angleY > -89.0f)
+        cam->angleY -= look;
 
     float radX = cam->angleX * M_PI / 180.0f; // for radians
     float radY = cam->angleY * M_PI / 180.0f;
@@ -41,20 +43,20 @@ void camProcessInput(Camera *cam, GLFWwindow *window){
     float rightZ = -cosf(radX - M_PI / 2.0f);
 
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
-        cam->posX += forwardX * cam->speed;
-        cam->posZ += forwardZ * cam->speed;
+        cam->posX += forwardX * move;
+        cam->posZ += forwardZ * move;
     }
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
-        cam->posX -= forwardX * cam->speed;
-        cam->posZ -= forwardZ * cam->speed;
+        cam->posX -= forwardX * move;
+        cam->posZ -= forwardZ * move;
     }
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
-        cam->posX += rightX * cam->speed;
-        cam->posZ += rightZ * cam->speed;
+        cam->posX += rightX * move;
+        cam->posZ += rightZ * move;
     }
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
-        cam->posX -= rightX * cam->speed;
-        cam->posZ -= rightZ * cam->speed;
+        cam->posX -= rightX * move;
+        cam->posZ -= rightZ * move;
     }
 
     if(cam->isGravity){

@@ -44,5 +44,7 @@ void drawPlayerUI(playerUI pui){
     drawText(200, 200, buff); 
 
     sprintf(buff, "Ammo: %d / %d", pui.ammo, pui.reserve);
-    drawText(900, 200, buff); 
+    drawText(900, 200, buff);
+
+    drawText(636, 354, "+"); // crosshair
 }

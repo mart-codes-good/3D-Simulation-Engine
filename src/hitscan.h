@@ -29,7 +29,7 @@ Ray;
 // Intialize the ray/hitscan
 void rayInit(Ray *ray, float x, float y, float z);
 
-// Check if ray hits a target
-bool hitscanIsHit(Ray ray, Camera cam, Box box);
+// Check if ray hits a target, dist is set to how far away the hit is
+bool hitscanIsHit(Ray ray, Camera cam, Box box, float *dist);
 
 #endif 

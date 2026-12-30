@@ -10,6 +10,8 @@
 #include "playerUI.h"
 #include "maps.h"
 #include "weapons.h"
+#include "entity.h"
+#include "model.h"
 
 void updatePlayerPosition(Box *playerBox, Camera *cam){
     playerBox->minX = cam->posX - 0.3f;
@@ -18,6 +20,30 @@ void updatePlayerPosition(Box *playerBox, Camera *cam){
     playerBox->maxY = cam->posY;
     playerBox->minZ = cam->posZ - 0.3f;
     playerBox->maxZ = cam->posZ + 0.3f;
+}
+
+static bool hitsWall(Box player, Map *map){
+    for(int i = 0; i < map->numGeo; i++)
+        if(isCollide(player, map->geometry[i])) return true;
+    return false;
+}
+
+// Standing target, hitbox matches the size of modelDrawBean
+static void spawnTarget(float x, float z){
+    Box hitbox;
+    boxInit(&hitbox, x - 0.3f, x + 0.3f, 0.0f, 1.2f, z - 0.3f, z + 0.3f);
+    createEntity((vec3){x, 0.6f, z}, (vec3){0, 0, 0}, hitbox, 100, 1, "target");
+}
+
+static void drawEntities(void){
+    glColor3f(0.8f, 0.2f, 0.2f);
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        if(entities[i].active != 1) continue;
+        glPushMatrix();
+        glTranslatef(entities[i].pos.x, entities[i].pos.y, entities[i].pos.z);
+        modelDrawBean();
+        glPopMatrix();
+    }
 }
 
 int main(void){
@@ -35,8 +61,6 @@ int main(void){
     }
 
     glfwMakeContextCurrent(window); // Tell OpenGL to draw inside window
-    glewInit();
-
     if (glewInit() != GLEW_OK) {
         printf("GLEW init failed!\n");
         return -1;
@@ -54,7 +78,7 @@ int main(void){
 
     // Initialize player FP camera
     Camera cam;
-    camInit(&cam, 0.0f, 2.0f, 5.0f, 0.1f, 1.5f, true);
+    camInit(&cam, 0.0f, 2.0f, 5.0f, 6.0f, 90.0f, true);
 
     // Intialize player UI, stores hp and ammo
     playerUI playerUI;
@@ -80,6 +104,13 @@ int main(void){
     Map map1;
     testMap1Init(&map1);
 
+    spawnTarget(4, -3);
+    spawnTarget(-4, -6);
+    spawnTarget(0, -10); // behind the wall
+    spawnTarget(8, -12);
+
+    double last = glfwGetTime();
+
      while (!glfwWindowShouldClose(window)) {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -90,30 +121,47 @@ int main(void){
         glMatrixMode(GL_MODELVIEW);
         glLoadIdentity();
 
-        updatePlayerPosition(&playerBox, &cam); // move player cam with collision/hitbox
+        // time since last frame, capped so a lag spike cant teleport you
+        double now = glfwGetTime();
+        float dt = (float)(now - last);
+        last = now;
+        if(dt > 0.05f) dt = 0.05f;
+
+        float oldX = cam.posX, oldZ = cam.posZ;
+        camProcessInput(&cam, window, dt);
+
+        // check each axis alone so you slide along walls instead of sticking
+        float newZ = cam.posZ;
+        cam.posZ = oldZ;
+        updatePlayerPosition(&playerBox, &cam);
+        if(hitsWall(playerBox, &map1)) cam.posX = oldX;
+        cam.posZ = newZ;
+        updatePlayerPosition(&playerBox, &cam);
+        if(hitsWall(playerBox, &map1)) cam.posZ = oldZ;
 
         if(cam.isGravity) // makes you fall after jumping, resets y pos
-            cam.posY -= 0.05;  
-        if(isCollide(playerBox, map1.ground)){
-            cam.posY = map1.ground.maxY + 2.0;
-        }
-        
-        hitscanShoot(primary, window);
-        camProcessInput(&cam, window);
+            cam.posY -= 3.0f * dt;
+        updatePlayerPosition(&playerBox, &cam);
+        if(isCollide(playerBox, map1.ground))
+            cam.posY = map1.ground.maxY + 2.0f;
+
+        weaponReload(&primary, window);
+        hitscanShoot(&primary, &cam, &map1, window);
         camApplyView(&cam); // must go before anything is drawn
 
         testMap1Draw(&map1); // map draw has to go before UI 
-        drawPlayerUI(playerUI); 
+        drawEntities();
 
-        glPopMatrix();
-        glMatrixMode(GL_PROJECTION);
-        glPopMatrix();
+        playerUI.ammo = primary.clipSize;
+        playerUI.reserve = primary.reserve;
+        drawPlayerUI(playerUI); 
 
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
 
     // cleans up memoery and closes everything properly
+    soundCleanUp(&globalSound);
     glfwDestroyWindow(window);
     glfwTerminate();
 

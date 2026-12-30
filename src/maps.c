@@ -35,7 +35,7 @@ void testMap1Init(Map *map) {
 
     printf("testMap1Init: loading ambience...\n");
     alGetError(); // clear any prior OpenAL errors
-    soundPlay("assets/sounds/revolverShootSound.wav");
+    soundPlay("assets/revolverShootSound.wav");
     ALenum err = alGetError();
     if (err != AL_NO_ERROR) {
         printf("OpenAL error after soundPlay: %d\n", err);
@@ -60,10 +60,10 @@ void testMap1Draw(Map *map) {
     for (int i = 0; i < map->numGeo; i++) {
         Box w = map->geometry[i];
         glBegin(GL_QUADS);
-            glVertex3f(w.minX, w.minY, w.minZ);
-            glVertex3f(w.maxX, w.minY, w.minZ);
-            glVertex3f(w.maxX, w.maxY, w.minZ);
-            glVertex3f(w.minX, w.maxY, w.minZ);
+            glVertex3f(w.minX, w.minY, w.maxZ);
+            glVertex3f(w.maxX, w.minY, w.maxZ);
+            glVertex3f(w.maxX, w.maxY, w.maxZ);
+            glVertex3f(w.minX, w.maxY, w.maxZ);
         glEnd();
     }
 }

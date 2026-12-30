@@ -22,7 +22,7 @@ Camera;
 void camInit(Camera *cam, float x, float y, float z, float speed, float sensitivity, bool isGravity);
 
 // Handles keyboard input to update cam position and angles
-void camProcessInput(Camera *cam, GLFWwindow *window);
+void camProcessInput(Camera *cam, GLFWwindow *window, float dt);
 
 // Applies and makes them visible using gluLookAt
 void camApplyView(Camera *cam);
